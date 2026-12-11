@@ -9,15 +9,20 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 experiments/wiki_boxoffice.py experiments/results/wiki_boxoffice.md || true
-      - run: python3 experiments/kalshi_calibration.py experiments/results/kalshi_calibration.md 300 || true
+      - timeout-minutes: 8
+        continue-on-error: true
+        run: python3 experiments/wiki_boxoffice.py experiments/results/wiki_boxoffice.md || true
+      - timeout-minutes: 15
+        continue-on-error: true
+        run: python3 experiments/kalshi_calibration.py experiments/results/kalshi_calibration.md 150 || true
       - name: commit results
+        if: always()
         run: |
           git config user.name "edge-experiments-bot"
           git config user.email "actions@users.noreply.github.com"

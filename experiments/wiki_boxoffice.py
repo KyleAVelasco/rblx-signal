@@ -2,7 +2,7 @@
 Opening figures typed from memory of public reports; treat as +/- a few %. Paper only."""
 import json, math, statistics, urllib.request, urllib.parse, datetime as dt, sys, time
 
-UA = {"User-Agent": "edge-experiments/0.1 (personal research script)"}
+UA = {"User-Agent": "edge-experiments/0.1 (https://github.com/actions; research script) python-urllib"}
 FILMS = [  # wiki title, release date (US), opening 3-day $M
 ("The Super Mario Bros. Movie","2023-04-05",146.4),("Guardians of the Galaxy Vol. 3","2023-05-05",118.4),
 ("Fast X","2023-05-19",67.0),("The Little Mermaid (2023 film)","2023-05-26",95.6),
@@ -36,7 +36,8 @@ def get(url):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
                 return json.load(r)
         except Exception as e:
-            if getattr(e, "code", None) == 404: return None
+            print("ERR", getattr(e, "code", None), url[:120], flush=True)
+            if getattr(e, "code", None) in (403, 404): return None
             time.sleep(2 * (i + 1))
     return None
 
@@ -71,7 +72,7 @@ for title, rel, gross in FILMS:
     w1 = views(t, *window(rel, 7, 1)); w2 = views(t, *window(rel, 14, 8))
     if w1 and w2: rows.append((t, rel, gross, w1, w2))
     else: out.append(f"- no views: {t}")
-    time.sleep(0.2)
+    print(t, w1, w2, flush=True); time.sleep(0.2)
 
 out.append(f"\nfilms used: {len(rows)}\n")
 res = {}

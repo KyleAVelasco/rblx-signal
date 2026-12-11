@@ -20,7 +20,8 @@ def get(path, params=None):
                 return json.load(r)
         except Exception as e:
             c = getattr(e, "code", None)
-            if c in (400, 404): return None
+            print("ERR", c, url[:120], flush=True)
+            if c in (400, 401, 403, 404): return None
             time.sleep(1.5 * (i + 1))
     return None
 
@@ -55,7 +56,7 @@ def ts(s): return int(dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timest
 
 rows, counts = [], {}
 for s in SERIES:
-    ms = markets(s); counts[s] = len(ms)
+    ms = markets(s); counts[s] = len(ms); print(s, len(ms), flush=True)
     for m in ms:
         close = ts(m["close_time"])
         d = get(f"/series/{s}/markets/{m['ticker']}/candlesticks",
