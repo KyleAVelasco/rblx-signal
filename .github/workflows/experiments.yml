@@ -9,7 +9,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,9 +18,9 @@ jobs:
       - timeout-minutes: 8
         continue-on-error: true
         run: python3 experiments/wiki_boxoffice.py experiments/results/wiki_boxoffice.md || true
-      - timeout-minutes: 15
+      - timeout-minutes: 22
         continue-on-error: true
-        run: python3 experiments/kalshi_calibration.py experiments/results/kalshi_calibration.md 150 || true
+        run: python3 experiments/kalshi_calibration.py experiments/results/kalshi_calibration.md 120 || true
       - name: commit results
         if: always()
         run: |

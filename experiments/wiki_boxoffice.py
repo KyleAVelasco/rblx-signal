@@ -16,12 +16,12 @@ FILMS = [  # wiki title, release date (US), opening 3-day $M
 ("Aquaman and the Lost Kingdom","2023-12-22",27.7),("Dune: Part Two","2024-03-01",82.5),
 ("Godzilla x Kong: The New Empire","2024-03-29",80.0),("Kingdom of the Planet of the Apes","2024-05-10",56.5),
 ("Furiosa: A Mad Max Saga","2024-05-24",26.3),("Bad Boys: Ride or Die","2024-06-07",56.5),
-("Inside Out 2","2024-06-14",154.2),("Despicable Me 4","2024-07-03",75.0),("Twisters","2024-07-19",81.3),
+("Inside Out 2","2024-06-14",154.2),("Despicable Me 4","2024-07-03",75.0),("Twisters (film)","2024-07-19",81.3),
 ("Deadpool & Wolverine","2024-07-26",211.4),("Alien: Romulus","2024-08-16",42.0),
 ("Beetlejuice Beetlejuice","2024-09-06",111.0),("Joker: Folie à Deux","2024-10-04",37.7),
 ("Venom: The Last Dance","2024-10-25",51.0),("Wicked (2024 film)","2024-11-22",112.5),
 ("Gladiator II","2024-11-22",55.5),("Moana 2","2024-11-27",139.8),("Mufasa: The Lion King","2024-12-20",35.4),
-("Sonic the Hedgehog 3","2024-12-20",60.1),("Captain America: Brave New World","2025-02-14",88.8),
+("Sonic the Hedgehog 3 (film)","2024-12-20",60.1),("Captain America: Brave New World","2025-02-14",88.8),
 ("A Minecraft Movie","2025-04-04",162.8),("Sinners (2025 film)","2025-04-18",48.0),("Thunderbolts*","2025-05-02",74.3),
 ("Lilo & Stitch (2025 film)","2025-05-23",146.0),("Mission: Impossible – The Final Reckoning","2025-05-23",64.0),
 ("How to Train Your Dragon (2025 film)","2025-06-13",84.0),("F1 (film)","2025-06-27",57.0),
@@ -104,5 +104,5 @@ for title, rel in UPCOMING:
             a, b, err = res[idx]
             out.append(f"- {t} ({rel}) window -{a_}..-{b_}: {v:,} views -> predicted opening ${math.exp(a+b*math.log(v)):.0f}M (typical miss {err:.0%})")
     out.append(f"  - {t}: views last 10 days = {views(t, today-dt.timedelta(days=10), today-dt.timedelta(days=1))}")
-open(sys.argv[1], "w").write("\n".join(out) + "\n")
+import os; os.makedirs(os.path.dirname(sys.argv[1]), exist_ok=True); open(sys.argv[1], "w").write("\n".join(out) + "\n")
 print("\n".join(out[:20]))

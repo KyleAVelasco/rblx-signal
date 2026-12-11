@@ -3,9 +3,8 @@ take the quote N hours before close and compare implied odds with outcomes. Read
 import json, math, sys, time, urllib.request, urllib.parse, datetime as dt, collections
 
 BASE = "https://api.elections.kalshi.com/trade-api/v2"
-SERIES = ["KXHIGHNY","KXHIGHCHI","KXHIGHMIA","KXHIGHAUS","KXHIGHDEN","KXHIGHLAX","KXHIGHPHIL",
-          "KXAAAGASD","KXAAAGASW","KXTSAW","KXNETFLIXRANKSHOW","KXCPI","KXCPIYOY","KXFEDDECISION",
-          "KXRT","KXALBUMEQUIV","KXSPOTIFYD","KXBOXOFFICE"]
+SERIES = ["KXHIGHNY","KXHIGHCHI","KXHIGHMIA","KXHIGHAUS","KXHIGHDEN",
+          "KXAAAGASD","KXAAAGASW","KXNETFLIXRANKSHOW","KXCPI","KXFEDDECISION","KXALBUMEQUIV"]
 PER_SERIES = int(sys.argv[2]) if len(sys.argv) > 2 else 300
 HOURS = [24, 6, 2]
 calls = 0
@@ -15,14 +14,14 @@ def get(path, params=None):
     url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
     for i in range(5):
         try:
-            calls += 1; time.sleep(0.07)
+            calls += 1; time.sleep(0.25)
             with urllib.request.urlopen(urllib.request.Request(url, headers={"Accept": "application/json"}), timeout=30) as r:
                 return json.load(r)
         except Exception as e:
             c = getattr(e, "code", None)
             print("ERR", c, url[:120], flush=True)
             if c in (400, 401, 403, 404): return None
-            time.sleep(1.5 * (i + 1))
+            time.sleep(5 * (i + 1) if c == 429 else 1.5 * (i + 1))
     return None
 
 def cents(v):
@@ -61,7 +60,7 @@ for s in SERIES:
         close = ts(m["close_time"])
         d = get(f"/series/{s}/markets/{m['ticker']}/candlesticks",
                 {"start_ts": close - 26*3600, "end_ts": close, "period_interval": 60})
-        if not d or not d.get("candlesticks"):
+        if d is None:
             d = get(f"/historical/markets/{m['ticker']}/candlesticks",
                     {"start_ts": close - 26*3600, "end_ts": close, "period_interval": 60})
         cs = (d or {}).get("candlesticks") or []
@@ -107,5 +106,5 @@ for h in HOURS:
                 pnl += 100*win - cost - fee_c(cost)
             out.append(f"- {name}: n={len(t)}, P&L {pnl/100:+.2f}$ on ${sum((r[3] if side=='yes' else 100-r[2]) for r in t)/100:.0f} staked, avg {pnl/len(t):+.1f}c/contract")
         out.append("")
-open(sys.argv[1], "w").write("\n".join(out) + "\n")
+import os; os.makedirs(os.path.dirname(sys.argv[1]), exist_ok=True); open(sys.argv[1], "w").write("\n".join(out) + "\n")
 print("\n".join(out[:60]))
