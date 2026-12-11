@@ -7,6 +7,8 @@ SERIES = ["KXHIGHNY","KXHIGHCHI","KXHIGHMIA","KXHIGHAUS","KXHIGHDEN",
           "KXAAAGASD","KXAAAGASW","KXNETFLIXRANKSHOW","KXCPI","KXFEDDECISION","KXALBUMEQUIV"]
 PER_SERIES = int(sys.argv[2]) if len(sys.argv) > 2 else 300
 HOURS = [24, 6, 2]
+if len(sys.argv) > 3: SERIES = sys.argv[3].split(",")
+if len(sys.argv) > 4: HOURS = [int(h) for h in sys.argv[4].split(",")]
 calls = 0
 
 def get(path, params=None):
@@ -59,10 +61,10 @@ for s in SERIES:
     for m in ms:
         close = ts(m["close_time"])
         d = get(f"/series/{s}/markets/{m['ticker']}/candlesticks",
-                {"start_ts": close - 26*3600, "end_ts": close, "period_interval": 60})
+                {"start_ts": close - (max(HOURS)+2)*3600, "end_ts": close, "period_interval": 60})
         if d is None:
             d = get(f"/historical/markets/{m['ticker']}/candlesticks",
-                    {"start_ts": close - 26*3600, "end_ts": close, "period_interval": 60})
+                    {"start_ts": close - (max(HOURS)+2)*3600, "end_ts": close, "period_interval": 60})
         cs = (d or {}).get("candlesticks") or []
         for h in HOURS:
             target = close - h*3600
@@ -96,7 +98,9 @@ for h in HOURS:
         # paper strategies, paying the ask plus taker fee, 1 contract each
         for name, cond, side in (("buy NO on longshots (YES mid 3-15)", lambda r: 3 <= (r[2]+r[3])/2 < 15, "no"),
                                  ("buy YES on favorites (YES mid 85-97)", lambda r: 85 <= (r[2]+r[3])/2 < 97, "yes"),
-                                 ("buy YES on longshots (YES mid 3-15)", lambda r: 3 <= (r[2]+r[3])/2 < 15, "yes")):
+                                 ("buy YES on longshots (YES mid 3-15)", lambda r: 3 <= (r[2]+r[3])/2 < 15, "yes"),
+                                 ("buy YES on mid favorites (YES mid 50-85)", lambda r: 50 <= (r[2]+r[3])/2 < 85, "yes"),
+                                 ("buy NO on mid underdogs (YES mid 20-50)", lambda r: 20 <= (r[2]+r[3])/2 < 50, "no")):
             t = [r for r in sel if cond(r)]
             if len(t) < 10: continue
             pnl = 0
@@ -104,6 +108,10 @@ for h in HOURS:
                 cost = ask if side == "yes" else 100 - bid
                 win = y if side == "yes" else 1 - y
                 pnl += 100*win - cost - fee_c(cost)
+            wins = sum((r[4] if side == "yes" else 1 - r[4]) for r in t)
+            exp = sum(((r[2]+r[3])/200 if side == "yes" else 1 - (r[2]+r[3])/200) for r in t)
+            z = (wins - exp) / max(1e-9, math.sqrt(sum(((r[2]+r[3])/200)*(1-(r[2]+r[3])/200) for r in t)))
+            out.append(f"- {name}: wins {wins}/{len(t)} vs {exp:.1f} implied (z={z:+.1f})")
             out.append(f"- {name}: n={len(t)}, P&L {pnl/100:+.2f}$ on ${sum((r[3] if side=='yes' else 100-r[2]) for r in t)/100:.0f} staked, avg {pnl/len(t):+.1f}c/contract")
         out.append("")
 import os; os.makedirs(os.path.dirname(sys.argv[1]), exist_ok=True); open(sys.argv[1], "w").write("\n".join(out) + "\n")

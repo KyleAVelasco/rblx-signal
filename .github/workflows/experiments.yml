@@ -15,12 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - timeout-minutes: 8
+      - timeout-minutes: 30
         continue-on-error: true
-        run: python3 experiments/wiki_boxoffice.py experiments/results/wiki_boxoffice.md || true
-      - timeout-minutes: 22
-        continue-on-error: true
-        run: python3 experiments/kalshi_calibration.py experiments/results/kalshi_calibration.md 120 || true
+        run: python3 experiments/kalshi_calibration.py experiments/results/kalshi_temps.md 450 KXHIGHNY,KXHIGHCHI,KXHIGHMIA,KXHIGHAUS,KXHIGHDEN,KXHIGHLAX,KXHIGHPHIL 30,24,18,12 || true
       - name: commit results
         if: always()
         run: |
