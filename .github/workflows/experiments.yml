@@ -1,0 +1,26 @@
+name: experiments
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["experiments/*.py", ".github/workflows/experiments.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 experiments/wiki_boxoffice.py experiments/results/wiki_boxoffice.md || true
+      - run: python3 experiments/kalshi_calibration.py experiments/results/kalshi_calibration.md 300 || true
+      - name: commit results
+        run: |
+          git config user.name "edge-experiments-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add experiments/results
+          git commit -m "experiment results $(date -u +%FT%TZ)" || exit 0
+          git pull --rebase && git push
