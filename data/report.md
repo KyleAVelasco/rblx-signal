@@ -1,7 +1,7 @@
-# RBLX player-count signal (2026-12-14)
+# RBLX player-count signal (2026-12-15)
 
-- Days of data: 4 (first 2026-12-11)
-- 2026Q4 to date: avg 11.45M concurrent players over 4 days
+- Days of data: 5 (first 2026-12-11)
+- 2026Q4 to date: avg 10.88M concurrent players over 5 days
 - vs prior quarter (2026Q3): not enough data yet
 - vs prior year (2025Q4): not enough data yet
 - Implied DAU: needs one full quarter of data to calibrate
