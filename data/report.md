@@ -1,10 +1,10 @@
-# RBLX player-count signal (2026-12-31)
+# RBLX player-count signal (2027-01-01)
 
-- Days of data: 21 (first 2026-12-11)
-- 2026Q4 to date: avg 13.40M concurrent players over 21 days
-- vs prior quarter (2026Q3): not enough data yet
-- vs prior year (2025Q4): not enough data yet
+- Days of data: 22 (first 2026-12-11)
+- 2027Q1 to date: avg 14.67M concurrent players over 1 days
+- vs prior quarter (2026Q4): not enough data yet
+- vs prior year (2026Q1): not enough data yet
 - Implied DAU: needs one full quarter of data to calibrate
-- Top-10 games' share of players: 31% (normal)
+- Top-10 games' share of players: 28% (normal)
 
 Not financial advice. Small sample; treat as one input, not a trade signal.
